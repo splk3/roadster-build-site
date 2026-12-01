@@ -18,9 +18,7 @@ const types = {
 let server;
 let origin;
 
-test.describe("project-path deployment", () => {
-  test.skip(basePath === "/", "Requires a project-path SITE_URL build");
-
+test.describe("deployment path", () => {
   test.beforeAll(async () => {
     server = createServer(async (request, response) => {
       try {
@@ -73,6 +71,20 @@ test.describe("project-path deployment", () => {
       "href",
       `${basePath}assets/css/site.css`,
     );
+    expect(
+      (
+        await page.request.get(`${origin}${basePath}assets/css/site.css`)
+      ).status(),
+    ).toBe(200);
+    expect(
+      await page.evaluate(() =>
+        [...document.styleSheets].some(
+          (sheet) =>
+            sheet.href?.endsWith("/assets/css/site.css") &&
+            sheet.cssRules.length > 0,
+        ),
+      ),
+    ).toBe(true);
     await expect(page.locator(".theme-toggle")).toBeVisible();
     const banner = page.locator(".banner");
     await expect
