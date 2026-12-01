@@ -37,7 +37,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: read
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,9 +47,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-        id: pages
-        if: inputs.publish
       - run: npm run build
       - run: npm test
       - run: npm run validate
@@ -63,12 +59,11 @@ jobs:
           npm run build
           npm run validate
           npx playwright test tests/project-path.spec.mjs
-      - name: Build and validate deployment URL
+      - name: Build and validate custom-domain deployment
         if: inputs.publish
         env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          SITE_URL: https://roadster.mightypirates.com/
         run: |
-          test -n "$SITE_URL"
           npm run build
           npm run validate
           npx playwright test tests/project-path.spec.mjs

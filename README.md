@@ -123,13 +123,13 @@ The deployment workflow runs on `main` pushes or manual dispatch on `main`.
 It calls the same lint/build/test gates as PR validation, uploads the validated
 artifact, and deploys only after all jobs pass. Fork PRs cannot deploy.
 Permissions are read-only except for the final Pages/OIDC deployment job.
-Before building the published artifact, the workflow obtains the configured
-Pages URL and passes it as `SITE_URL` to the build and validation. Thus the
-current project URL uses `/roadster-build-site/`, while a configured custom
-domain uses `/`. PR validation also checks both root and project-path builds.
-After changing Pages domain settings, rerun the deployment so generated URLs
-match the new domain. The committed `CNAME` records the intended custom domain;
-it does not configure the domain for an Actions deployment.
+The published artifact is built and validated with
+`SITE_URL=https://roadster.mightypirates.com/`, so its assets and links use the
+custom-domain root. PR validation also checks a project-path build. If the
+public URL changes, update the workflow's `SITE_URL`, the default URL, and
+`src/CNAME`, then rerun the deployment. The committed `CNAME` records the
+intended custom domain; it does not configure the domain for an Actions
+deployment.
 
 1. Commit and push the reviewed migration to `main`.
 2. In repository Settings > Pages, select **GitHub Actions** as the build source.

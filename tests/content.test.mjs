@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseEnv } from "node:util";
 import { load } from "cheerio";
+import { parse } from "yaml";
 import { validateWorkflow } from "../scripts/validate-workflows.mjs";
 import { cameraName, repetitionReport } from "../scripts/import-wordpress.mjs";
 
@@ -106,6 +107,25 @@ test("workflow policy rejects floating pins, wrong comments, unsafe triggers, an
   );
   const deploy = `on:\n  push:\npermissions:\n  contents: read\njobs:\n  deploy:\n    permissions:\n      pages: write\n    environment:\n      name: github-pages\n    if: github.ref == 'refs/heads/main'\n`;
   assert.throws(() => validateWorkflow(deploy), /validation gates/);
+});
+
+test("published artifact is built for the custom-domain root", async () => {
+  const workflow = parse(
+    await readFile(".github/workflows/validate.yml", "utf8"),
+  );
+  const steps = workflow.jobs.test.steps;
+  const uploadIndex = steps.findIndex((step) =>
+    step.uses?.startsWith("actions/upload-pages-artifact@"),
+  );
+  const build = steps
+    .slice(0, uploadIndex)
+    .findLast((step) => step.run?.includes("npm run build"));
+  const hostname = (await readFile("src/CNAME", "utf8")).trim();
+  assert(uploadIndex > 0);
+  assert.equal(build.if, "inputs.publish");
+  assert.equal(build.env.SITE_URL, `https://${hostname}/`);
+  assert.match(build.run, /npm run validate/);
+  assert.match(build.run, /playwright test tests\/project-path\.spec\.mjs/);
 });
 
 test("shared Super-Linter settings do not require a GitHub token", async () => {
